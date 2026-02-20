@@ -1,17 +1,41 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
-import LoginPage from './pages/LoginPage'
+import { BrowserRouter as Router, Routes, Route, createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
+import LoginPage from "./pages/LoginPage";
+import Dashboard from "./pages/Dashboard";
+import AuthGuard from "./auth/authGuard";
+
+
+const DefaultRoute = () => {
+  const loginData = JSON.parse(localStorage.getItem("loginData"));
+  if (loginData) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <Navigate to="/login" replace />;
+};
 
 function App() {
+ const route = createBrowserRouter([
+  {
+    path:"/",
+    element:<DefaultRoute/>
+  },
+  {
+    path:"/login",
+    element: (
+        <AuthGuard required={false}>
+          <LoginPage />
+        </AuthGuard>
+      ),
+  },
+  {
+    path:"/dashboard",
+    element:(
+        <AuthGuard required={true}>
+          <Dashboard />
+        </AuthGuard>
+      ),
+  }
   
-
-  return (
-    <>
-      <LoginPage/>
-    </>
-  )
+ ])
+ return <RouterProvider router={route}/>
 }
-
-export default App
+export default App;
